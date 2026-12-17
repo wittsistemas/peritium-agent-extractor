@@ -12,6 +12,7 @@ import {
 } from "./services/llm.service.js";
 
 import { chaveEmpresa } from "./services/nome-empresa.js";
+import { definirTipoLaudo } from "./services/tipo-laudo.js";
 import "dotenv/config";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -148,8 +149,10 @@ async function rodarAgenteExtractor() {
                 }
 
                 const laudoTx = manager.getRepository(Laudo);
+                const titulo = ia.titulo || tituloArquivo;
                 const novoLaudo = laudoTx.create({
-                  titulo: ia.titulo || tituloArquivo,
+                  titulo,
+                  tipo: definirTipoLaudo(ia.tipo, titulo, caminhoRelativo),
                   descricao: ia.descricao || null,
                   uf: dadosEstado,
                   cidade: cidade.name,

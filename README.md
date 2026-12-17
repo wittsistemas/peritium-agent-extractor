@@ -17,6 +17,7 @@ Seu objetivo é transformar dados não-estruturados (arquivos PDF e imagens esca
   - 🏢 CNPJ e CNAE
   - 📅 Ano do documento
   - 🏭 Ramo de atividade, Setores e Funções avaliadas
+  - 🏷️ Tipo do documento (LTCAT, PPRA, PGR, PCMSO, PPP, Periculosidade, Ergonomia, Pericial, Ambiental ou Outros), lido pelo conteúdo; se a IA não souber, o extrator usa regras por título e nome do arquivo (`services/tipo-laudo.ts`, espelho do peritium-api). O banco precisa ter a coluna `tipo` em `tb_laudo`.
 - **Anti-Duplicação:** Integração inteligente com PostgreSQL via TypeORM para garantir que laudos sejam vinculados corretamente a empresas existentes, sem criar registros duplicados.
 
 ---

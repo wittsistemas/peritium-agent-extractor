@@ -32,6 +32,10 @@ export class Laudo {
   @Column({ type: "varchar", length: 20, nullable: true })
   cnae?: string;
 
+  @Index()
+  @Column({ type: "varchar", length: 20, default: "OUTROS" })
+  tipo!: string;
+
   @Column({ type: "text", array: true, nullable: true, name: "agente_nocivo" })
   agentesNocivos?: string[];
 
