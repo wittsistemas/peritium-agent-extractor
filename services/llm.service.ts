@@ -1,6 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 import * as fs from "fs";
 
+import { lerTipoDaIA, type TipoLaudo } from "./tipo-laudo.js";
+
 import "dotenv/config";
 
 // Inicializa o SDK do Gemini com a chave de ambiente
@@ -15,6 +17,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export type DadosLaudo = {
   titulo: string | null;
+  tipo: TipoLaudo | null;
   descricao: string | null;
   agentesNocivos: string[];
   cnae: string | null;
@@ -79,6 +82,7 @@ export async function analisarPdfComGemini(
           Retorne ESTRITAMENTE um objeto JSON com esta estrutura exata:
           {
             "titulo": "string",
+            "tipo": "LTCAT | PPRA | PGR | PCMSO | PPP | PERICULOSIDADE | ERGONOMIA | PERICIAL | AMBIENTAL | OUTROS",
             "descricao": "string",
             "agentesNocivos": ["string"],
             "cnae": "string ou null",
@@ -98,7 +102,19 @@ export async function analisarPdfComGemini(
              - CNAE: Apenas os números do CNAE principal.
              - ANO: O ano inicial de vigência do laudo como número inteiro (ex: 2017).
              - RAMO: A descrição do ramo de atividade da empresa.
-          5. FUNÇÕES E SETORES: Cargos reais avaliados (ex: Mecânico) e setores físicos (ex: Operacional). Nunca liste médicos ou engenheiros autores do laudo.`,
+          5. FUNÇÕES E SETORES: Cargos reais avaliados (ex: Mecânico) e setores físicos (ex: Operacional). Nunca liste médicos ou engenheiros autores do laudo.
+          6. TIPO: Qual é o documento, lendo o conteúdo (não só o título). Use exatamente um destes valores:
+             - LTCAT: Laudo Técnico das Condições Ambientais do Trabalho.
+             - PPRA: Programa de Prevenção de Riscos Ambientais.
+             - PGR: Programa de Gerenciamento de Riscos.
+             - PCMSO: Programa de Controle Médico de Saúde Ocupacional.
+             - PPP: Perfil Profissiográfico Previdenciário.
+             - PERICULOSIDADE: laudo de periculosidade (LTIP).
+             - ERGONOMIA: Análise Ergonômica do Trabalho (AET).
+             - PERICIAL: perícia judicial ou laudo pericial de insalubridade de uma pessoa ou função.
+             - AMBIENTAL: avaliação de riscos ambientais ou ocupacionais que não se enquadra nos tipos acima (comum em laudos antigos).
+             - OUTROS: qualquer outro documento, ou se não houver como saber.
+             Na dúvida, use OUTROS; não invente.`,
           },
         ],
         config: {
@@ -136,6 +152,7 @@ export async function analisarPdfComGemini(
 
       return {
         titulo: dados.titulo || null,
+        tipo: lerTipoDaIA(dados.tipo),
         descricao: dados.descricao || null,
         agentesNocivos: Array.isArray(dados.agentesNocivos)
           ? dados.agentesNocivos.map((a: string) => a.trim())
